@@ -130,3 +130,23 @@ export async function getEvent(
 
   return event ?? undefined
 }
+
+export type PublicEvent = Omit<EventRow, "isActive"> & { isActive: true }
+
+export async function getPublicEvents(
+  clerkUserId: string
+): Promise<PublicEvent[]> {
+  await new Promise<void>((resolve, reject) => {
+    setTimeout(() => {
+      resolve()
+    }, 2000)
+  })
+
+  const events = await db.query.EventTable.findMany({
+    where: ({ clerkUserId: userIdCol, isActive }, { eq, and }) =>
+      and(eq(userIdCol, clerkUserId), eq(isActive, true)),
+    orderBy: ({ name }, { asc, sql }) => asc(sql`lower(${name})`),
+  })
+
+  return events as PublicEvent[]
+}
